@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ZewX GameBooster</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+
+:root {
+  --bg: #08080f;
+  --card: #0f0f1a;
+  --card2: #13131e;
+  --border: #ffffff0d;
+  --red: #e8293a;
+  --cyan: #00d4ff;
+  --cyan2: #00ffcc;
+  --green: #00e676;
+  --text: #eaeaf5;
+  --muted: #4a4a6a;
+}
+
+body {
+  background: var(--bg);
+  font-family: 'Exo 2', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+
+/* ─── BG glow ─── */
+.bg-glow {
+  position: fixed; pointer-events: none; z-index: 0;
+}
+.bg-glow.r { top:-120px; left:-80px; width:280px; height:280px;
+  background: radial-gradient(circle, #e8293a1a, transparent 70%); }
+.bg-glow.b { bottom:-80px; right:-60px; width:240px; height:240px;
+  background: radial-gradient(circle, #00d4ff14, transparent 70%); }
+
+.app { position:relative; z-index:1; padding-bottom:100px; }
+
+/* ─── HEADER ─── */
+.header {
+  padding: 16px 18px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg,#10101c,transparent);
+  position: sticky; top:0; z-index:50;
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.logo { display:flex; align-items:center; gap:10px; }
+.logo-box {
+  width:38px; height:38px; border-radius:10px;
+  background: linear-gradient(135deg,#e8293a,#7a0010);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; box-shadow:0 0 18px #e8293a55;
+}
+.logo-name { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:18px; letter-spacing:1px; }
+.logo-name span { color:var(--cyan); }
+.hdr-right { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--muted); transition:.3s; }
+.dot.on { background:var(--green); box-shadow:0 0 8px var(--green); animation: blink 1.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+/* ─── STATS ─── */
+.stats {
+  margin:14px 14px 0;
+  background:var(--card); border-radius:16px;
+  border:1px solid var(--border);
+  display:flex;
+}
+.stat { flex:1; padding:14px 0; display:flex; flex-direction:column; align-items:center; gap:3px; position:relative; }
+.stat:not(:last-child)::after {
+  content:''; position:absolute; right:0; top:15%; height:70%;
+  width:1px; background:var(--border);
+}
+.stat-v {
+  font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700;
+  background:linear-gradient(135deg,var(--cyan),var(--cyan2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.stat-l { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+
+/* ─── SECTION ─── */
+.sec {
+  margin:14px 14px 0;
+  background:var(--card); border-radius:16px;
+  border:1px solid var(--border); overflow:hidden;
+}
+.sec-hdr {
+  padding:13px 16px 10px;
+  display:flex; align-items:center; gap:9px;
+  border-bottom:1px solid var(--border);
+}
+.sec-hdr-icon { font-size:17px; }
+.sec-hdr-title {
+  font-family:'Rajdhani',sans-serif; font-weight:700;
+  font-size:14px; letter-spacing:1.5px; text-transform:uppercase;
+}
+
+/* ─── CTRL BTNS ─── */
+.ctrl-btns {
+  padding:18px 16px;
+  display:flex; gap:14px; justify-content:center;
+}
+.cbtn {
+  width:76px; height:76px; border-radius:50%; border:none;
+  cursor:pointer; position:relative;
+  font-family:'Rajdhani',sans-serif; font-weight:700;
+  font-size:12px; letter-spacing:1.5px; color:#fff;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  transition:transform .15s, box-shadow .2s;
+}
+.cbtn::before {
+  content:''; position:absolute; inset:0; border-radius:50%;
+  background:inherit; filter:blur(14px); opacity:.35; z-index:-1; transition:.2s;
+}
+.cbtn:active { transform:scale(.9); }
+.cbtn.on::before { opacity:.7; }
+.cbtn.on { transform:scale(1.05); }
+.cbtn .ci { font-size:22px; line-height:1; }
+
+.ct { background:radial-gradient(circle at 40% 35%,#ff5566,#b01020); box-shadow:0 4px 20px #e8293a55; }
+.cf { background:radial-gradient(circle at 40% 35%,#ff4455,#8a0015); box-shadow:0 4px 18px #e8293a44; }
+.cg { background:radial-gradient(circle at 40% 35%,#ff3344,#6a0010); box-shadow:0 4px 16px #e8293a33; }
+
+/* ─── FEATURE ROW ─── */
+.frow {
+  padding:13px 16px;
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  transition:background .15s; cursor:pointer;
+}
+.frow:last-of-type { border-bottom:none; }
+.frow:active { background:#ffffff05; }
+.fname { font-weight:700; font-size:14px; }
+.fdesc { font-size:11px; color:var(--muted); margin-top:2px; }
+
+/* ─── TOGGLE ─── */
+.tog {
+  width:44px; height:25px; border-radius:13px;
+  background:#1e1e30; border:none; cursor:pointer;
+  position:relative; flex-shrink:0; transition:.3s;
+}
+.tog::after {
+  content:''; position:absolute; top:3px; left:3px;
+  width:19px; height:19px; border-radius:50%;
+  background:#4a4a6a; transition:.3s;
+}
+.tog.on { background:linear-gradient(135deg,var(--cyan2),var(--cyan)); }
+.tog.on::after { transform:translateX(19px); background:#fff; box-shadow:0 0 8px var(--cyan); }
+
+/* ─── ACTION BTNS ─── */
+.arow { padding:14px 16px; display:flex; gap:10px; }
+.abtn {
+  flex:1; padding:13px; border-radius:12px; border:none; cursor:pointer;
+  font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px;
+  letter-spacing:1px; display:flex; align-items:center; justify-content:center; gap:7px;
+  transition:transform .15s, box-shadow .2s;
+}
+.abtn:active { transform:scale(.96); }
+.a-start { background:linear-gradient(135deg,#e8293a,#b01020); color:#fff; box-shadow:0 4px 20px #e8293a55; }
+.a-start.run { background:linear-gradient(135deg,#00e676,#00a852); box-shadow:0 4px 20px #00e67655; }
+.a-stop { background:var(--card2); color:var(--muted); border:1px solid var(--border); }
+.a-stop.en { color:var(--text); }
+
+/* ─── SLIDER ─── */
+.srow { padding:12px 16px 14px; border-bottom:1px solid var(--border); }
+.srow:last-child { border-bottom:none; }
+.slbl { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
+.sname { font-size:13px; font-weight:600; }
+.sval {
+  font-family:'Rajdhani',sans-serif; font-size:13px; font-weight:700; color:var(--cyan);
+  background:#00d4ff12; padding:2px 9px; border-radius:6px; border:1px solid #00d4ff25;
+}
+input[type=range] {
+  width:100%; height:5px; -webkit-appearance:none; appearance:none;
+  border-radius:3px; outline:none; cursor:pointer;
+  background:linear-gradient(to right,var(--cyan) 0%,var(--cyan) var(--p,50%),#1e1e30 var(--p,50%),#1e1e30 100%);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:17px; height:17px; border-radius:50%;
+  background:#fff; border:2px solid var(--cyan);
+  box-shadow:0 0 10px var(--cyan),0 2px 6px #00000066;
+}
+
+/* ─── FLOATING BUTTON ─── */
+#floatWrap {
+  position:fixed; z-index:9999;
+  left:20px; top:40%;
+  display:none;
+  flex-direction:row; align-items:center; gap:8px;
+}
+#floatBtn {
+  width:68px; height:68px; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#1a1a2e,#0d0d18);
+  border:2px solid var(--cyan);
+  box-shadow:0 0 20px #00d4ff44, 0 4px 16px #00000088;
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; cursor:pointer;
+  transition:transform .15s, box-shadow .2s;
+}
+#floatBtn.active-freeze { border-color:#00ffcc; box-shadow:0 0 24px #00ffcc88; }
+#floatBtn.active-lag    { border-color:#ffaa00; box-shadow:0 0 24px #ffaa0088; }
+#floatBtn.active-fire   { border-color:#ff4444; box-shadow:0 0 24px #ff444488; }
+#floatBtn:active { transform:scale(.88); }
+
+#floatDot {
+  position:absolute; top:4px; right:4px;
+  width:12px; height:12px; border-radius:50%;
+  background:var(--muted); border:2px solid #0d0d18;
+  transition:.3s;
+}
+#floatDot.on { background:var(--green); box-shadow:0 0 7px var(--green); }
+
+#floatPanel {
+  background:#0d0d18ee; border:1px solid #ffffff15;
+  border-radius:14px; padding:12px;
+  display:none; flex-direction:column; gap:7px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 32px #00000099;
+  min-width:150px;
+}
+#floatPanel.show { display:flex; }
+
+.fp-title {
+  font-family:'Rajdhani',sans-serif; font-weight:700;
+  font-size:13px; color:var(--cyan); letter-spacing:1px;
+  margin-bottom:3px;
+}
+.fp-btn {
+  padding:9px 14px; border-radius:10px; border:none; cursor:pointer;
+  font-family:'Rajdhani',sans-serif; font-weight:700; font-size:13px;
+  letter-spacing:.5px; color:#fff;
+  background:#1a1a2e; border:1px solid #ffffff10;
+  display:flex; align-items:center; gap:8px;
+  transition:background .15s, border-color .2s;
+}
+.fp-btn:active { transform:scale(.95); }
+.fp-btn.on { border-color:#00ffcc55; background:#001a14; }
+.fp-btn.on-lag { border-color:#ffaa0055; background:#1a1000; }
+.fp-btn.on-fire { border-color:#ff444455; background:#1a0000; }
+.fp-close {
+  margin-top:3px; padding:7px; border-radius:8px; border:none; cursor:pointer;
+  background:#1a0a0a; color:#ff4444;
+  font-family:'Rajdhani',sans-serif; font-weight:700; font-size:12px;
+}
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(16px);
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:11px 20px;
+  display:flex; align-items:center; gap:9px;
+  font-size:13px; opacity:0; transition:opacity .3s, transform .3s;
+  z-index:99999; white-space:nowrap; pointer-events:none;
+  box-shadow:0 8px 32px #00000099;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="bg-glow r"></div>
+<div class="bg-glow b"></div>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-box">⚡</div>
+      <div class="logo-name">ZewX <span>BOOSTER</span></div>
+    </div>
+    <div class="hdr-right">
+      <div class="dot" id="dot"></div>
+      <span id="stTxt">Chờ</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat"><div class="stat-v" id="vPing">---</div><div class="stat-l">Ping ms</div></div>
+    <div class="stat"><div class="stat-v" id="vFps">60</div><div class="stat-l">FPS</div></div>
+    <div class="stat"><div class="stat-v" id="vTemp">38°</div><div class="stat-l">Nhiệt độ</div></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-hdr-icon">⚡</span><span class="sec-hdr-title">Điều Khiển</span></div>
+    <div class="ctrl-btns">
+      <button class="cbtn ct" onclick="ctrlBtn(this,'TELE','📡')"><span class="ci">📡</span>TELE</button>
+      <button class="cbtn cf" onclick="ctrlBtn(this,'FREEZE','❄️')"><span class="ci">❄️</span>FREEZE</button>
+      <button class="cbtn cg" onclick="ctrlBtn(this,'GHOST','👻')"><span class="ci">👻</span>GHOST</button>
+    </div>
+
+    <div class="frow" onclick="togFeat('togVPN','VPN Bypass')">
+      <div><div class="fname">VPN Bypass</div><div class="fdesc">Tối ưu ping qua VPN</div></div>
+      <button class="tog" id="togVPN"></button>
+    </div>
+    <div class="frow" onclick="togFeat('togAnti','AntiBan Mode')">
+      <div><div class="fname">AntiBan Mode</div><div class="fdesc">Chống phát hiện</div></div>
+      <button class="tog" id="togAnti"></button>
+    </div>
+    <div class="frow" onclick="togFeat('togSpeed','Speed Boost')">
+      <div><div class="fname">Speed Boost</div><div class="fdesc">Tăng tốc kết nối</div></div>
+      <button class="tog on" id="togSpeed"></button>
+    </div>
+
+    <div class="arow">
+      <button class="abtn a-start" id="btnStart" onclick="toggleRun()">▶ Khởi Chạy</button>
+      <button class="abtn a-stop" id="btnStop">■ Dừng</button>
+    </div>
+  </div>
+
+  <!-- Button sizes -->
+  <div class="sec">
+    <div class="sec-hdr"><span class="sec-hdr-icon">✏️</span><span class="sec-hdr-title">Kích Thước Nút</span></div>
+    <div class="srow">
+      <div class="slbl"><span class="sname">Nút 1</span><span class="sval" id="v1">75dp</span></div>
+      <input type="range" min="40" max="120" value="75" oninput="slide(this,'v1','floatBtn')">
+    </div>
+    <div class="srow">
+      <div class="slbl"><span class="sname">Nút 2</span><span class="sval" id="v2">75dp</span></div>
+      <input type="range" min="40" max="120" value="75" oninput="slide(this,'v2',null)">
+    </div>
+    <div class="srow">
+      <div class="slbl"><span class="sname">Nút 3</span><span class="sval" id="v3">75dp</span></div>
+      <input type="range" min="40" max="120" value="75" oninput="slide(this,'v3',null)">
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ─── FLOATING BUTTON ─── -->
+<div id="floatWrap">
+  <div id="floatBtn" onclick="togglePanel()">
+    ⚡
+    <div id="floatDot"></div>
+  </div>
+  <div id="floatPanel">
+    <div class="fp-title">⚡ ZewX BOOSTER</div>
+    <button class="fp-btn" id="fpFreeze" onclick="fpToggle('freeze')">❄️ FREEZE</button>
+    <button class="fp-btn" id="fpLag"    onclick="fpToggle('lag')">⚡ FAKELAG</button>
+    <button class="fp-btn" id="fpFire"   onclick="fpToggle('fire')">🔥 FIREWALL</button>
+    <button class="fp-close" onclick="stopAll()">✕ Dừng Booster</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span id="tIcon">⚡</span><span id="tMsg">ZewX Booster!</span>
+</div>
+
+<script>
+// ── Sliders init ──────────────────────────
+document.querySelectorAll('input[type=range]').forEach(r => setPct(r));
+function setPct(r) {
+  const p = (r.value - r.min) / (r.max - r.min) * 100;
+  r.style.setProperty('--p', p + '%');
+}
+function slide(r, vid, btnId) {
+  setPct(r);
+  document.getElementById(vid).textContent = r.value + 'dp';
+  if (btnId) {
+    const s = r.value + 'px';
+    const b = document.getElementById(btnId);
+    b.style.width = s; b.style.height = s;
+    b.style.fontSize = (r.value * 0.4) + 'px';
+  }
+}
+
+// ── Ctrl buttons ─────────────────────────
+function ctrlBtn(btn, name, icon) {
+  const wasOn = btn.classList.contains('on');
+  document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('on'));
+  if (!wasOn) { btn.classList.add('on'); toast(icon, name + ' Mode kích hoạt!'); }
+}
+
+// ── Feature toggles ──────────────────────
+function togFeat(id, name) {
+  const t = document.getElementById(id);
+  t.classList.toggle('on');
+  const on = t.classList.contains('on');
+  toast(on ? '✅' : '⛔', name + (on ? ' đã bật' : ' đã tắt'));
+  event.stopPropagation();
+}
+
+// ── Run / Stop ───────────────────────────
+let running = false, ticker = null;
+function toggleRun() {
+  running = !running;
+  const bs = document.getElementById('btnStart');
+  const bst = document.getElementById('btnStop');
+  const d = document.getElementById('dot');
+  const st = document.getElementById('stTxt');
+  const fw = document.getElementById('floatWrap');
+
+  if (running) {
+    bs.textContent = '⏸ Đang Chạy'; bs.classList.add('run');
+    bst.classList.add('en'); bst.onclick = toggleRun;
+    d.classList.add('on'); st.textContent = 'Đang chạy';
+    fw.style.display = 'flex';
+    ticker = setInterval(tick, 700);
+    toast('🚀', 'Game Booster đã khởi động!');
+  } else {
+    stopAll();
+  }
+}
+
+function stopAll() {
+  running = false;
+  clearInterval(ticker);
+  const bs = document.getElementById('btnStart');
+  const bst = document.getElementById('btnStop');
+  const d = document.getElementById('dot');
+  document.getElementById('stTxt').textContent = 'Chờ';
+  document.getElementById('floatWrap').style.display = 'none';
+  document.getElementById('floatPanel').classList.remove('show');
+  bs.textContent = '▶ Khởi Chạy'; bs.classList.remove('run');
+  bst.classList.remove('en'); bst.onclick = null;
+  d.classList.remove('on');
+  document.getElementById('vPing').textContent = '---';
+  document.getElementById('vFps').textContent = '60';
+  document.getElementById('vTemp').textContent = '38°';
+  toast('⛔', 'Booster đã dừng.');
+}
+
+function tick() {
+  document.getElementById('vPing').textContent = Math.floor(Math.random()*35+5);
+  document.getElementById('vFps').textContent  = Math.floor(Math.random()*8+56);
+  document.getElementById('vTemp').textContent = Math.floor(Math.random()*7+36) + '°';
+}
+
+// ── Floating panel ───────────────────────
+let panelOpen = false;
+function togglePanel() {
+  panelOpen = !panelOpen;
+  const p = document.getElementById('floatPanel');
+  p.classList.toggle('show', panelOpen);
+}
+
+// Floating feature toggles
+const fpState = { freeze:false, lag:false, fire:false };
+function fpToggle(key) {
+  fpState[key] = !fpState[key];
+  const fb = document.getElementById('floatBtn');
+  const fd = document.getElementById('floatDot');
+
+  // Buttons
+  const fpFreeze = document.getElementById('fpFreeze');
+  const fpLag    = document.getElementById('fpLag');
+  const fpFire   = document.getElementById('fpFire');
+
+  fpFreeze.className = 'fp-btn' + (fpState.freeze ? ' on' : '');
+  fpLag.className    = 'fp-btn' + (fpState.lag    ? ' on-lag' : '');
+  fpFire.className   = 'fp-btn' + (fpState.fire   ? ' on-fire' : '');
+
+  // Glow color
+  fb.className = '';
+  if (fpState.freeze) fb.classList.add('active-freeze');
+  else if (fpState.lag) fb.classList.add('active-lag');
+  else if (fpState.fire) fb.classList.add('active-fire');
+
+  const anyOn = fpState.freeze || fpState.lag || fpState.fire;
+  fd.classList.toggle('on', anyOn);
+
+  const msgs = {
+    freeze: fpState.freeze ? '❄️ Freeze ON - Đóng băng!' : '❄️ Freeze OFF',
+    lag:    fpState.lag    ? '⚡ FakeLag ON!'              : '⚡ FakeLag OFF',
+    fire:   fpState.fire   ? '🔥 Tường lửa ON!'           : '🔥 Tường lửa OFF',
+  };
+  toast(key==='freeze'?'❄️':key==='lag'?'⚡':'🔥', msgs[key]);
+}
+
+// ── Drag floating button ─────────────────
+(function() {
+  const wrap = document.getElementById('floatWrap');
+  let ox, oy, sx, sy, moved;
+  wrap.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    ox = wrap.offsetLeft; oy = wrap.offsetTop;
+    sx = t.clientX; sy = t.clientY; moved = false;
+  }, {passive:true});
+  wrap.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx)>5||Math.abs(dy)>5) moved=true;
+    wrap.style.left = Math.max(0, ox+dx)+'px';
+    wrap.style.top  = Math.max(0, oy+dy)+'px';
+    e.preventDefault();
+  }, {passive:false});
+})();
+
+// ── Toast ────────────────────────────────
+let tTimer;
+function toast(icon, msg) {
+  const el = document.getElementById('toast');
+  document.getElementById('tIcon').textContent = icon;
+  document.getElementById('tMsg').textContent  = msg;
+  el.classList.add('show');
+  clearTimeout(tTimer);
+  tTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+</script>
+</body>
+</html>
